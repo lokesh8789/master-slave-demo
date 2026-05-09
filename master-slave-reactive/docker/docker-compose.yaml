@@ -1,0 +1,32 @@
+services:
+  mysql-master:
+    image: mysql:8.0
+    container_name: mysql-master
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./master/my.cnf:/etc/mysql/my.cnf
+      - ./master/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - master-data:/var/lib/mysql
+
+  mysql-slave:
+    image: mysql:8.0
+    container_name: mysql-slave
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./slave/my.cnf:/etc/mysql/my.cnf
+      - ./slave/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - slave-data:/var/lib/mysql
+    depends_on:
+      - mysql-master
+
+volumes:
+  master-data:
+  slave-data:
